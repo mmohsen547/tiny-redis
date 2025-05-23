@@ -1,10 +1,6 @@
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.io.OutputStream;
 
 public class Main {
   public static void main(String[] args) {
@@ -22,20 +18,12 @@ public class Main {
       // ensures that we don't run into 'Address already in use' errors
       serverSocket.setReuseAddress(true);
       // Wait for connection from client.
-      clientSocket = serverSocket.accept();
-      OutputStream outputStream = clientSocket.getOutputStream();
-      InputStream inputStream = clientSocket.getInputStream();
-      // Read the first line from the client.
-      BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-      String line;
+
       while (true) {
-        line = reader.readLine();
-        if (line == null) {
-          break;
-        }
-        if (line.equalsIgnoreCase("PING"))
-          outputStream.write("+PONG\r\n".getBytes());
-          outputStream.flush();
+        clientSocket = serverSocket.accept();
+        ClientHandler clientHandler = new ClientHandler(clientSocket);
+        Thread thread = new Thread(clientHandler);
+        thread.start();
       }
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
