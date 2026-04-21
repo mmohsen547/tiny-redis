@@ -9,10 +9,12 @@ import java.util.List;
 public class ClientHandler implements Runnable {
     private Socket clientSocket;
     private Store store;
+    private Config config;
 
-    public ClientHandler(Socket clientSocket, Store store) {
+    public ClientHandler(Socket clientSocket, Store store, Config config) {
         this.clientSocket = clientSocket;
         this.store = store;
+        this.config = config;
     }
 
     @Override
@@ -62,7 +64,38 @@ public class ClientHandler implements Runnable {
                             outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                             outputStream.flush();
                         }
-                    } else {
+                    } else if (args.get(0).equalsIgnoreCase("CONFIG") && args.get(1).equalsIgnoreCase("GET")
+                            && args.size() > 2) {
+                        // return bulk array instead of bulk string for CONFIG GET dir command
+                        boolean isDirRequested = false;
+                        boolean isDbFileNameRequested = false;
+
+                        for (int i = 2; i < args.size(); i++) {
+                            if (args.get(i).equalsIgnoreCase("dir")) {
+                                isDirRequested = true;
+                            }
+                            if (args.get(i).equalsIgnoreCase("dbfilename")) {
+                                isDbFileNameRequested = true;
+                            }
+                        }
+                        if (isDbFileNameRequested) {
+                            String dbFileName = config.getDbFileName();
+                            String response = "*" + 2 + "\r\n" + "$" + "dbfilename".length() + "\r\n" + "dbfilename"
+                                    + "\r\n" + "$" + dbFileName.length() + "\r\n" + dbFileName + "\r\n";
+                            outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                            outputStream.flush();
+                        }
+                        if (isDirRequested) {
+                            String dir = config.getDir();
+                            String response = "*" + 2 + "\r\n" + "$" + "dir".length() + "\r\n" + "dir" + "\r\n" + "$"
+                                    + dir.length() + "\r\n" + dir + "\r\n";
+                            outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                            outputStream.flush();
+                        }
+
+                    }
+
+                    else {
                         String response = "-ERR unknown command\r\n";
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
