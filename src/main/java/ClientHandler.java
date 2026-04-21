@@ -8,9 +8,11 @@ import java.util.List;
 
 public class ClientHandler implements Runnable {
     private Socket clientSocket;
+    private Store store;
 
-    public ClientHandler(Socket clientSocket) {
+    public ClientHandler(Socket clientSocket, Store store) {
         this.clientSocket = clientSocket;
+        this.store = store;
     }
 
     @Override
@@ -31,6 +33,37 @@ public class ClientHandler implements Runnable {
                     } else if (args.get(0).equalsIgnoreCase("ECHO") && args.size() == 2) {
                         String echoValue = args.get(1);
                         String response = "$" + echoValue.length() + "\r\n" + echoValue + "\r\n";
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
+                    } else if (args.get(0).equalsIgnoreCase("SET") && (args.size() == 3 || args.size() == 5)) {
+                        String key = args.get(1);
+                        String value = args.get(2);
+                        if (args.size() == 5 && args.get(3).equalsIgnoreCase("EX")) {
+                            int seconds = Integer.parseInt(args.get(4));
+                            store.setex(key, value, seconds);
+                        } else if (args.size() == 5 && args.get(3).equalsIgnoreCase("PX")) {
+                            int milliseconds = Integer.parseInt(args.get(4));
+                            store.setpx(key, value, milliseconds);
+                        } else {
+                            store.set(key, value);
+                        }
+                        String response = "+OK\r\n";
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
+                    } else if (args.get(0).equalsIgnoreCase("GET") && args.size() == 2) {
+                        String key = args.get(1);
+                        String value = store.get(key);
+                        if (value != null) {
+                            String response = "$" + value.length() + "\r\n" + value + "\r\n";
+                            outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                            outputStream.flush();
+                        } else {
+                            String response = "$-1\r\n";
+                            outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                            outputStream.flush();
+                        }
+                    } else {
+                        String response = "-ERR unknown command\r\n";
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     }

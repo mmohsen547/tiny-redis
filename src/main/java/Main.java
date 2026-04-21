@@ -14,6 +14,7 @@ public class Main {
     int port = 6379;
     try {
       serverSocket = new ServerSocket(port);
+      Store store = new Store();
       // Since the tester restarts your program quite often, setting SO_REUSEADDR
       // ensures that we don't run into 'Address already in use' errors
       serverSocket.setReuseAddress(true);
@@ -21,7 +22,7 @@ public class Main {
 
       while (true) {
         clientSocket = serverSocket.accept();
-        ClientHandler clientHandler = new ClientHandler(clientSocket);
+        ClientHandler clientHandler = new ClientHandler(clientSocket, store);
         Thread thread = new Thread(clientHandler);
         thread.start();
       }
