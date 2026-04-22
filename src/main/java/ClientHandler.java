@@ -29,12 +29,12 @@ public class ClientHandler implements Runnable {
                         continue; // Ignore empty commands
                     }
                     if (args.get(0).equalsIgnoreCase("PING")) {
-                        String response = "+PONG\r\n";
+                        String response = RespEncoder.encodeSimpleString("PONG");
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else if (args.get(0).equalsIgnoreCase("ECHO") && args.size() == 2) {
                         String echoValue = args.get(1);
-                        String response = "$" + echoValue.length() + "\r\n" + echoValue + "\r\n";
+                        String response = RespEncoder.encodeBulkString(echoValue);
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else if (args.get(0).equalsIgnoreCase("SET") && (args.size() == 3 || args.size() == 5)) {
@@ -49,18 +49,18 @@ public class ClientHandler implements Runnable {
                         } else {
                             store.set(key, value);
                         }
-                        String response = "+OK\r\n";
+                        String response = RespEncoder.encodeSimpleString("OK");
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else if (args.get(0).equalsIgnoreCase("GET") && args.size() == 2) {
                         String key = args.get(1);
                         String value = store.get(key);
                         if (value != null) {
-                            String response = "$" + value.length() + "\r\n" + value + "\r\n";
+                            String response = RespEncoder.encodeBulkString(value);
                             outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                             outputStream.flush();
                         } else {
-                            String response = "$-1\r\n";
+                            String response = RespEncoder.encodeNullBulkString();
                             outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                             outputStream.flush();
                         }
@@ -80,15 +80,13 @@ public class ClientHandler implements Runnable {
                         }
                         if (isDbFileNameRequested) {
                             String dbFileName = config.getDbFileName();
-                            String response = "*" + 2 + "\r\n" + "$" + "dbfilename".length() + "\r\n" + "dbfilename"
-                                    + "\r\n" + "$" + dbFileName.length() + "\r\n" + dbFileName + "\r\n";
+                            String response = RespEncoder.encodeArrayOfBulkStrings(new String[] { "dbfilename", dbFileName });
                             outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                             outputStream.flush();
                         }
                         if (isDirRequested) {
                             String dir = config.getDir();
-                            String response = "*" + 2 + "\r\n" + "$" + "dir".length() + "\r\n" + "dir" + "\r\n" + "$"
-                                    + dir.length() + "\r\n" + dir + "\r\n";
+                            String response = RespEncoder.encodeArrayOfBulkStrings(new String[] { "dir", dir });
                             outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                             outputStream.flush();
                         }
@@ -96,7 +94,7 @@ public class ClientHandler implements Runnable {
                     }
 
                     else {
-                        String response = "-ERR unknown command\r\n";
+                        String response = RespEncoder.encodeError("ERR unknown command '" + args.get(0) + "'");
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     }
