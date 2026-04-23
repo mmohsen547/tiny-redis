@@ -1,3 +1,5 @@
+package store;
+
 public class Entry {
 
     private String value;

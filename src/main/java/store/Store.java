@@ -1,5 +1,8 @@
+package store;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class Store {
     private final Map<String, Entry> store = new HashMap<>();
@@ -25,5 +28,12 @@ public class Store {
             return null;
         }
         return entry.getValue();
+    }
+
+    public List<String> keys(String pattern) {
+        String regex = pattern.replace("*", ".*");
+        return store.keySet().stream()
+                .filter(key -> key.matches(regex))
+                .collect(Collectors.toList());
     }
 }

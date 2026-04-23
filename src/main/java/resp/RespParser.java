@@ -1,3 +1,5 @@
+package resp;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -5,7 +7,7 @@ import java.util.List;
 
 public class RespParser {
 
-    static List<String> parseArrayOfBulkStrings(BufferedReader reader) throws IOException {
+    public static List<String> parseArrayOfBulkStrings(BufferedReader reader) throws IOException {
         String line = reader.readLine();
         if (line == null || !line.startsWith("*")) {
             throw new IOException("Expected array of bulk strings");
@@ -24,7 +26,7 @@ public class RespParser {
         }
         return elements;
     }
-    
+
     private static String readExactly(BufferedReader reader, int length) throws IOException {
         char[] buffer = new char[length];
         int read = reader.read(buffer, 0, length);
