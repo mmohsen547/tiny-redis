@@ -102,7 +102,8 @@ public class ClientHandler implements Runnable {
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else if (args.get(0).equalsIgnoreCase("INFO")) {
-                        String response = RespEncoder.encodeBulkString("role:master");
+                        String role = config.getRole();
+                        String response = RespEncoder.encodeBulkString("role:" + role);
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else {

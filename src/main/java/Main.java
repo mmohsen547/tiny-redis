@@ -39,8 +39,9 @@ public class Main {
 
       RdbLoader rdbLoader = new RdbLoader(dir + "/" + dbFileName);
       HashMap<String, Entry> savedStore = rdbLoader.load();
+      String Role = parsedArgs.get("--replicaof") != null ? "slave" : "master";
 
-      Config config = new Config(dbFileName, dir);
+      Config config = new Config(dbFileName, dir, Role);
       store.Load(savedStore);
 
       while (true) {
