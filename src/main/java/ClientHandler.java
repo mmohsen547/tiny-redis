@@ -101,9 +101,11 @@ public class ClientHandler implements Runnable {
                         String response = RespEncoder.encodeArrayOfBulkStrings(matchingKeys.toArray(new String[0]));
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
-                    }
-
-                    else {
+                    } else if (args.get(0).equalsIgnoreCase("INFO")) {
+                        String response = RespEncoder.encodeBulkString("role:master");
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
+                    } else {
                         String response = RespEncoder.encodeError("ERR unknown command '" + args.get(0) + "'");
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
