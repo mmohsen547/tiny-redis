@@ -17,11 +17,10 @@ public class Main {
     Socket clientSocket = null;
     int port = 6379;
     try {
-      serverSocket = new ServerSocket(port);
+      
       Store store = new Store();
       // Since the tester restarts your program quite often, setting SO_REUSEADDR
       // ensures that we don't run into 'Address already in use' errors
-      serverSocket.setReuseAddress(true);
 
       HashMap<String, String> parsedArgs = new HashMap<>();
 
@@ -32,6 +31,11 @@ public class Main {
 
       String dir = parsedArgs.getOrDefault("--dir", ".");
       String dbFileName = parsedArgs.getOrDefault("--dbfilename", "dump.rdb");
+      port = Integer.parseInt(parsedArgs.getOrDefault("--port", "6379"));
+
+      serverSocket = new ServerSocket(port);
+      serverSocket.setReuseAddress(true);
+
 
       RdbLoader rdbLoader = new RdbLoader(dir + "/" + dbFileName);
       HashMap<String, Entry> savedStore = rdbLoader.load();
