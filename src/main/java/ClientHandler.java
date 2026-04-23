@@ -95,6 +95,12 @@ public class ClientHandler implements Runnable {
                             outputStream.flush();
                         }
 
+                    } else if (args.get(0).equalsIgnoreCase("KEYS") && args.size() == 2) {
+                        String pattern = args.get(1);
+                        List<String> matchingKeys = store.keys(pattern);
+                        String response = RespEncoder.encodeArrayOfBulkStrings(matchingKeys.toArray(new String[0]));
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
                     }
 
                     else {

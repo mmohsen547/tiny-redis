@@ -39,10 +39,11 @@ public class RdbParser {
                     break;
 
                 case RdbTokenType.EXPIRE_TIME_MS:
-                    context.setCurrentExpireAtMillis(lengthDecoder.readLength().getValue());
+                    context.setCurrentExpireAtMillis(input.readUInt64LE());
+                    break;
 
                 case RdbTokenType.EXPIRE_TIME_SEC:
-                    context.setCurrentExpireAtMillis(lengthDecoder.readLength().getValue() * 1000);
+                    context.setCurrentExpireAtMillis(input.readUInt32LE() * 1000L);
                     break;
 
                 case RdbTokenType.VALUE_TYPE:
