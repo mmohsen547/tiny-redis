@@ -14,11 +14,13 @@ public class ClientHandler implements Runnable {
     private Socket clientSocket;
     private Store store;
     private Config config;
+    private ServerState serverState;
 
-    public ClientHandler(Socket clientSocket, Store store, Config config) {
+    public ClientHandler(Socket clientSocket, Store store, Config config, ServerState serverState) {
         this.clientSocket = clientSocket;
         this.store = store;
         this.config = config;
+        this.serverState = serverState;
     }
 
     @Override
@@ -101,9 +103,11 @@ public class ClientHandler implements Runnable {
                         String response = RespEncoder.encodeArrayOfBulkStrings(matchingKeys.toArray(new String[0]));
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
-                    } else if (args.get(0).equalsIgnoreCase("INFO")) {
+                    } else if (args.get(0).equalsIgnoreCase("INFO") && args.size() == 2 && args.get(1).equalsIgnoreCase("replication")) {
                         String role = config.getRole();
-                        String response = RespEncoder.encodeBulkString("role:" + role);
+                        String offset = String.valueOf(serverState.getOffset());
+                        String replicationId = serverState.getReplicationId();
+                        String response = RespEncoder.encodeBulkString("role:" + role + "\nmaster_repl_offset:" + offset + "\nmaster_replid:" + replicationId);
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
                     } else {

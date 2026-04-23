@@ -35,7 +35,7 @@ public class Main {
 
       serverSocket = new ServerSocket(port);
       serverSocket.setReuseAddress(true);
-
+      ServerState serverState = new ServerState();
 
       RdbLoader rdbLoader = new RdbLoader(dir + "/" + dbFileName);
       HashMap<String, Entry> savedStore = rdbLoader.load();
@@ -46,7 +46,7 @@ public class Main {
 
       while (true) {
         clientSocket = serverSocket.accept();
-        ClientHandler clientHandler = new ClientHandler(clientSocket, store, config);
+        ClientHandler clientHandler = new ClientHandler(clientSocket, store, config, serverState);
         Thread thread = new Thread(clientHandler);
         thread.start();
       }
