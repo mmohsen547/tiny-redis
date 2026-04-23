@@ -7,6 +7,10 @@ import java.util.stream.Collectors;
 public class Store {
     private final Map<String, Entry> store = new HashMap<>();
 
+    public void Load(Map<String, Entry> entries) {
+        store.putAll(entries);
+    }
+
     public void set(String key, String value) {
         store.put(key, new Entry(value, -1));
     }

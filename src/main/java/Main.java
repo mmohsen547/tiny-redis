@@ -3,7 +3,8 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.HashMap;
 
-import store.Store;
+import rdb.RdbLoader;
+import store.*;
 
 public class Main {
   public static void main(String[] args) {
@@ -26,12 +27,17 @@ public class Main {
 
       for (int i = 0; i < args.length - 1; i += 2) {
         parsedArgs.put(args[i], args[i + 1]);
-      };
-      
+      }
+      ;
+
       String dir = parsedArgs.getOrDefault("--dir", ".");
-      String dbFileName = parsedArgs.getOrDefault("--db-file-name", "dump.rdb");
-      
+      String dbFileName = parsedArgs.getOrDefault("--dbfilename", "dump.rdb");
+
+      RdbLoader rdbLoader = new RdbLoader(dir + "/" + dbFileName);
+      HashMap<String, Entry> savedStore = rdbLoader.load();
+
       Config config = new Config(dbFileName, dir);
+      store.Load(savedStore);
 
       while (true) {
         clientSocket = serverSocket.accept();

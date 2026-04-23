@@ -1,3 +1,4 @@
+package resp;
 public class RespEncoder {
     public static String encodeBulkString(String str) {
         if (str == null) {
