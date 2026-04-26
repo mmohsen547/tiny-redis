@@ -40,7 +40,13 @@ public class Main {
       RdbLoader rdbLoader = new RdbLoader(dir + "/" + dbFileName);
       HashMap<String, Entry> savedStore = rdbLoader.load();
       String Role = parsedArgs.get("--replicaof") != null ? "slave" : "master";
-
+      if (Role.equals("slave")) {
+        Socket masterSocket = new Socket(parsedArgs.get("--replicaof").split(" ")[0],
+            Integer.parseInt(parsedArgs.get("--replicaof").split(" ")[1]));
+            MasterHandler masterHandler = new MasterHandler(masterSocket, port);
+        Thread thread = new Thread(masterHandler);
+        thread.start();
+      }
       Config config = new Config(dbFileName, dir, Role);
       store.Load(savedStore);
 
