@@ -110,6 +110,20 @@ public class ClientHandler implements Runnable {
                         String response = RespEncoder.encodeBulkString("role:" + role + "\nmaster_repl_offset:" + offset + "\nmaster_replid:" + replicationId);
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
                         outputStream.flush();
+                    } else if (args.get(0).equalsIgnoreCase("REPLCONF") && args.size() == 3 && args.get(1).equalsIgnoreCase("listening-port")) {
+                        String response = RespEncoder.encodeSimpleString("OK");
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
+                    } else if (args.get(0).equalsIgnoreCase("REPLCONF") && args.size() == 3 && args.get(1).equalsIgnoreCase("capa") && args.get(2).equalsIgnoreCase("psync2")) {
+                        String response = RespEncoder.encodeSimpleString("OK");
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
+                    } else if (args.get(0).equalsIgnoreCase("PSYNC") && args.size() == 3 && args.get(1).equals("?") && args.get(2).equals("-1")) {
+                        // For simplicity, we won't implement actual replication logic here
+                        // Just respond with a full resync message
+                        String response = RespEncoder.encodeSimpleString("FULLRESYNC " + serverState.getReplicationId() + " " + serverState.getOffset());
+                        outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+                        outputStream.flush();
                     } else {
                         String response = RespEncoder.encodeError("ERR unknown command '" + args.get(0) + "'");
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
