@@ -123,6 +123,13 @@ public class ClientHandler implements Runnable {
                         // Just respond with a full resync message
                         String response = RespEncoder.encodeSimpleString("FULLRESYNC " + serverState.getReplicationId() + " " + serverState.getOffset());
                         outputStream.write(response.getBytes(StandardCharsets.UTF_8));
+
+                        String fileContentBase64 = "UkVESVMwMDEx+glyZWRpcy12ZXIFNy4yLjD6CnJlZGlzLWJpdHPAQPoFY3RpbWXCbQi8ZfoIdXNlZC1tZW3CsMQQAPoIYW9mLWJhc2XAAP/wbjv+wP9aog=="; 
+                        byte[] fileContentBytes = java.util.Base64.getDecoder().decode(fileContentBase64);
+
+                        String fileResponse =  "$" + fileContentBytes.length + "\r\n";
+                        outputStream.write(fileResponse.getBytes(StandardCharsets.UTF_8));
+                        outputStream.write(fileContentBytes);
                         outputStream.flush();
                     } else {
                         String response = RespEncoder.encodeError("ERR unknown command '" + args.get(0) + "'");
